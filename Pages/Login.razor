@@ -1,0 +1,54 @@
+@page "/login"
+@using System.ComponentModel.DataAnnotations
+@inject SessionService Session
+
+<h1>Login</h1>
+
+<EditForm Model="credentials" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label>Email:</label>
+        <InputText @bind-Value="credentials.Email" type="email" />
+        <ValidationMessage For="@(() => credentials.Email)" />
+    </div>
+
+    <div>
+        <label>Password:</label>
+        <InputText @bind-Value="credentials.Password" type="password" />
+        <ValidationMessage For="@(() => credentials.Password)" />
+    </div>
+
+    <button type="submit">Login</button>
+</EditForm>
+
+@if (Session.IsLoggedIn)
+{
+    <p>Welcome back, @Session.Username.</p>
+}
+else if (!string.IsNullOrEmpty(message))
+{
+    <p role="alert">@message</p>
+}
+
+@code {
+    private LoginModel credentials = new();
+    private string? message;
+
+    private void HandleValidSubmit()
+    {
+        message = Session.Login(credentials.Email, credentials.Password)
+            ? null
+            : "The email or password is incorrect.";
+    }
+
+    private class LoginModel
+    {
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+    }
+}

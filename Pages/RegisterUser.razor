@@ -1,0 +1,62 @@
+@page "/register"
+@using System.ComponentModel.DataAnnotations
+@inject SessionService Session
+
+<EditForm Model="@user" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label>Name:</label>
+        <InputText @bind-Value="user.Name" />
+        <ValidationMessage For="@(() => user.Name)" />
+    </div>
+
+    <div>
+        <label>Email:</label>
+        <InputText @bind-Value="user.Email" type="email" />
+        <ValidationMessage For="@(() => user.Email)" />
+    </div>
+
+    <div>
+        <label>Password:</label>
+        <InputText @bind-Value="user.Password" type="password" />
+        <ValidationMessage For="@(() => user.Password)" />
+    </div>
+
+    <button type="submit" disabled="@Session.IsLoggedIn">Register</button>
+</EditForm>
+
+@if (Session.IsLoggedIn)
+{
+    <p>Welcome, @Session.Username! You are logged in.</p>
+}
+else if (!string.IsNullOrEmpty(message))
+{
+    <p role="alert">@message</p>
+}
+
+@code {
+    private UserModel user = new();
+
+    private string? message;
+
+    private void HandleValidSubmit()
+    {
+        message = Session.Register(user.Name, user.Email, user.Password)
+            ? null
+            : "An account has already been registered in this session.";
+    }
+
+    public class UserModel
+    {
+        [Required]
+        public string Name { get; set; } = string.Empty;
+
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required, MinLength(6)]
+        public string Password { get; set; } = string.Empty;
+    }
+}

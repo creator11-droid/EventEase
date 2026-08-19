@@ -1,0 +1,19 @@
+@page "/session"
+@inject SessionService Session
+
+@if (Session.IsLoggedIn)
+{
+    <p>Active session: @Session.Username</p>
+    <button @onclick="Logout">Logout</button>
+}
+else
+{
+    <p>No active session.</p>
+}
+
+@code {
+    private void Logout()
+    {
+        Session.EndSession();
+    }
+}

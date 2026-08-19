@@ -1,0 +1,19 @@
+@page "/attendance"
+@inject AttendanceService AttendanceState
+
+<h1>Attendance Tracker</h1>
+
+@if (AttendanceState.AttendingEvents.Count == 0)
+{
+    <p>You are not attending any events yet.</p>
+}
+else
+{
+    <p>Events you are attending: @AttendanceState.AttendingEvents.Count</p>
+    <ul>
+        @foreach (var eventTitle in AttendanceState.AttendingEvents)
+        {
+            <li>@eventTitle</li>
+        }
+    </ul>
+}
